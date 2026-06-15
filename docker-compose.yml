@@ -1,0 +1,25 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: CarAPI/Dockerfile
+    container_name: carapi-server
+    ports:
+      - "5212:8080"
+    volumes:
+      - carapi-data:/app
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: carapi-client
+    ports:
+      - "8000:80"
+    depends_on:
+      - server
+
+volumes:
+  carapi-data:

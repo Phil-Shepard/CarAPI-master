@@ -1,0 +1,12 @@
+node_modules/
+bin/
+obj/
+.vs/
+*.db
+*.db-shm
+*.db-wal
+client/dist/
+client/.umi/
+client/.umi-production/
+client/src/.umi/
+client/src/.umi-production/

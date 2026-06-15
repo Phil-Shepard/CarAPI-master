@@ -1,0 +1,151 @@
+@page
+@model ProductWebApp.Pages.IndexModel
+@{
+    ViewData["Title"] = "Продукты";
+}
+
+<h1 class="mb-4">Продукты</h1>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>Ошибка подключения к API!</strong><br />
+        @Model.ErrorMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+    </div>
+}
+
+<!-- Форма добавления -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="post" asp-page-handler="Create" class="row g-3">
+            <div class="col-md-3">
+                <label asp-for="NewProduct.Name" class="form-label">Название</label>
+                <input asp-for="NewProduct.Name" class="form-control" required />
+            </div>
+            <div class="col-md-2">
+                <label asp-for="NewProduct.CategoryId" class="form-label">Категория</label>
+                <select asp-for="NewProduct.CategoryId" class="form-select">
+                    @foreach (var c in Model.Categories)
+                    {
+                        <option value="@c.Id">@c.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="NewProduct.BrandId" class="form-label">Бренд</label>
+                <select asp-for="NewProduct.BrandId" class="form-select">
+                    @foreach (var b in Model.Brands)
+                    {
+                        <option value="@b.Id">@b.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="NewProduct.Price" class="form-label">Цена</label>
+                <input asp-for="NewProduct.Price" type="number" step="0.01" class="form-control" min="0" required />
+            </div>
+            <div class="col-md-1">
+                <label asp-for="NewProduct.Stock" class="form-label">Склад</label>
+                <input asp-for="NewProduct.Stock" type="number" class="form-control" value="0" min="0" required />
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Добавить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Таблица продуктов -->
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Категория</th>
+            <th>Бренд</th>
+            <th>Цена</th>
+            <th>На складе</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var product in Model.Products)
+        {
+            <tr>
+                <td>@product.Id</td>
+                <td>@product.Name</td>
+                <td>@product.CategoryName</td>
+                <td>@product.BrandName</td>
+                <td>@product.Price.ToString("C")</td>
+                <td>@product.Stock</td>
+                <td>
+                    <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#editProductModal-@product.Id">Редактировать</button>
+                    <form method="post" asp-page-handler="Delete" class="d-inline">
+                        <input type="hidden" name="id" value="@product.Id" />
+                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+
+            <!-- Модальное окно редактирования -->
+            <div class="modal fade" id="editProductModal-@product.Id" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form method="post" asp-page-handler="Edit">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Редактировать продукт</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="Id" value="@product.Id" />
+                                <div class="mb-3">
+                                    <label class="form-label">Название</label>
+                                    <input type="text" name="Name" value="@product.Name" class="form-control" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Категория</label>
+                                    <select name="CategoryId" class="form-select">
+                                        @foreach (var c in Model.Categories)
+                                        {
+                                            <option value="@c.Id" selected="@(c.Id == product.CategoryId)">@c.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Бренд</label>
+                                    <select name="BrandId" class="form-select">
+                                        @foreach (var b in Model.Brands)
+                                        {
+                                            <option value="@b.Id" selected="@(b.Id == product.BrandId)">@b.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Цена</label>
+                                    <input type="number" step="0.01" name="Price" value="@product.Price" class="form-control" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">На складе</label>
+                                    <input type="number" name="Stock" value="@product.Stock" class="form-control" required />
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                                <button type="submit" class="btn btn-primary">Сохранить</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </tbody>
+</table>
